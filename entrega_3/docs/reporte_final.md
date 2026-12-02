@@ -7,8 +7,6 @@ Universidad Icesi · Facultad Barberi de Ingeniería, Diseño y Ciencias Aplicad
 Integrantes: Wilson Ospina Pérez · Santiago Osorio · Martín Pérez · Adriana Zapata  
 Fecha de entrega: 1 de diciembre de 2026
 
-> **Estado del borrador.** Los resultados de los cinco enfoques ya están incluidos y verificados.
-
 ---
 
 **Resumen.** Colombia es el país con más especies de aves del mundo, pero identificarlas por su canto depende de expertos escasos. En este proyecto construimos y evaluamos un sistema que, a partir de una grabación, sugiere las especies más probables entre 15 aves presentes en el Valle del Cauca. Con 822 grabaciones de xeno-canto (665 minutos) comparamos cinco enfoques —clasificadores clásicos sobre MFCC, una CNN entrenada desde cero, EfficientNet-B0 preentrenada en ImageNet y un clasificador lineal sobre *embeddings* del modelo bioacústico Perch 2.0— con una partición por grabación que evita la fuga de información. El clasificador sobre Perch 2.0 alcanza un F1 macro de 0,97 por grabación (intervalo de confianza del 95 %: 0,92–0,99), seguido de EfficientNet-B0 (0,90), la CNN propia (0,82) y el mejor clasificador sobre MFCC (0,79). La ventaja de Perch 2.0 se mantiene en grabaciones subidas a xeno-canto después de su entrenamiento, por lo que no se explica por fuga de datos. También mostramos que una partición por ventana sobrestima el F1 hasta en 0,34. Publicamos el código reproducible y un prototipo en Streamlit que responde en pocos segundos.
@@ -195,9 +193,12 @@ Medimos el tiempo de inferencia en ocho grabaciones de prueba de 60 s en un port
 - **La dificultad depende de la acústica, no de la cantidad de datos.** Las especies más confundidas son las que el análisis exploratorio mostró más cercanas en el espacio de MFCC; la especie con menos datos (*O. hyperythrus*) obtiene 0,86.
 - **Las representaciones preentrenadas ganan con claridad.** Un clasificador lineal sobre los *embeddings* de Perch 2.0, entrenado en segundos, supera a todos los modelos que entrenamos con nuestros datos, en especial en las especies parecidas entre sí. Coincide con lo reportado por Ghani *et al.* [9]: con decenas de grabaciones por especie, aprovechar un modelo entrenado con millones de grabaciones rinde más que aprender desde cero.
 - **El preentrenamiento ayuda aunque venga de otro dominio, pero el del mismo dominio ayuda más.** EfficientNet-B0, preentrenada con fotografías de ImageNet, supera a la CNN base por 0,06 por ventana y 0,08 por grabación, aunque sobreajusta pronto y su entrenamiento tomó varias horas en CPU. Perch 2.0, preentrenado con sonidos de animales, rinde más y cuesta menos: basta un clasificador lineal entrenado en segundos sobre sus *embeddings*.
+- **La aumentación no ayudó donde esperábamos.** H2 no recibe apoyo: en el tercio de especies con menos ventanas el F1 cambia apenas +0,002, muy por debajo del criterio de 0,02. En un conjunto casi balanceado (de 589 a 928 ventanas por especie), tener menos datos no significa tener pocos, y la dificultad depende más de la acústica que de la cantidad.
 - **La fuga no explica la ventaja.** Como Perch 2.0 se entrenó con xeno-canto, verificamos su desempeño en grabaciones subidas después de su entrenamiento: acierta 12 de 12. La muestra es pequeña, pero la ventaja se mantiene.
 
 ## VII. Conclusiones
+
+Respondemos de forma afirmativa la pregunta de investigación y cumplimos los cinco objetivos específicos de la sección II. Los aportes principales son:
 
 1. Con datos abiertos y entrenamiento en CPU es posible identificar 15 especies con un F1 macro de alrededor de 0,97 por grabación (Perch 2.0), 0,90 (EfficientNet-B0) y 0,82 con una CNN propia, por encima de la meta aproximada de 0,70.
 2. Las redes sobre espectrogramas superan a los clasificadores clásicos sobre MFCC por ventana.

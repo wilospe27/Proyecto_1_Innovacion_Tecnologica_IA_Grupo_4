@@ -100,7 +100,7 @@ Organizamos cada entrega en su propia carpeta, con la estructura estándar del c
 | 2 | 19-nov-2026 | Análisis exploratorio de datos, modelos de referencia e hipótesis | 10 % | [`entrega_2/`](entrega_2/) | ✅ Realizado |
 | 3 | 1-dic-2026 | Reporte final y video de 10 minutos | 70 % | [`entrega_3/`](entrega_3/) | 🚧 Avanzada: reporte, modelos y prototipo listos; faltan el video y la presentación oral |
 
-📄 **Reporte de la Entrega 1:** [`entrega_1/docs/reporte_entrega_1.md`](entrega_1/docs/reporte_entrega_1.md) · 📄 **Reporte de la Entrega 2:** [`entrega_2/docs/reporte_entrega_2.md`](entrega_2/docs/reporte_entrega_2.md) · 📄 **Reporte final (borrador):** [`entrega_3/docs/reporte_final.md`](entrega_3/docs/reporte_final.md) · 📅 **Cronograma:** [`entrega_1/docs/cronograma.xlsx`](entrega_1/docs/cronograma.xlsx)
+📄 **Reporte de la Entrega 1:** [`entrega_1/docs/reporte_entrega_1.md`](entrega_1/docs/reporte_entrega_1.md) · 📄 **Reporte de la Entrega 2:** [`entrega_2/docs/reporte_entrega_2.md`](entrega_2/docs/reporte_entrega_2.md) · 📄 **Reporte final:** [`entrega_3/docs/reporte_final.md`](entrega_3/docs/reporte_final.md) ([PDF](entrega_3/docs/reporte_final.pdf) · [Word](entrega_3/docs/reporte_final.docx)) · 📅 **Cronograma:** [`entrega_1/docs/cronograma.xlsx`](entrega_1/docs/cronograma.xlsx)
 
 ## 📁 Estructura del repositorio
 
@@ -168,7 +168,7 @@ Resultados sobre el conjunto de prueba (15 especies, 119 grabaciones no vistas, 
 | Transfer learning (EfficientNet-B0) | 0,799 | 0,799 | 0,901 | 3 |
 | Embeddings de Perch 2.0 + regresión logística | 0,880 | 0,878 | **0,966** | 3 |
 
-Los intervalos de confianza, la verificación de fuga de Perch 2.0 y el análisis por especie están en el [reporte final (borrador)](entrega_3/docs/reporte_final.md). El detalle de los modelos de referencia está en el [reporte de la Entrega 2](entrega_2/docs/reporte_entrega_2.md).
+Los intervalos de confianza, la verificación de fuga de Perch 2.0 y el análisis por especie están en el [reporte final](entrega_3/docs/reporte_final.md). El detalle de los modelos de referencia está en el [reporte de la Entrega 2](entrega_2/docs/reporte_entrega_2.md).
 
 ## 🌱 Impacto y aplicaciones
 

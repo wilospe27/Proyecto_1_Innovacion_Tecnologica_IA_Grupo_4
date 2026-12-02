@@ -1,0 +1,499 @@
+1
+00:00:09,171 --> 00:00:13,115
+¿Qué ave está cantando? Este es el repaso del proyecto del Grupo 4:
+
+2
+00:00:13,165 --> 00:00:16,572
+un sistema que escucha una grabación y sugiere la especie.
+
+3
+00:00:16,622 --> 00:00:21,103
+El fondo es el espectrograma de un canto real de Cyphorhinus thoracicus, una
+
+4
+00:00:21,153 --> 00:00:23,368
+grabación que el modelo nunca escuchó.
+
+5
+00:00:23,968 --> 00:00:29,581
+El proyecto en cuatro cifras: 15 especies del Valle del Cauca, 822 grabaciones,
+
+6
+00:00:29,631 --> 00:00:35,459
+cinco enfoques comparados y un F1 macro de 0,97 por grabación con el mejor modelo.
+
+7
+00:00:35,509 --> 00:00:41,409
+En términos simples: de 119 grabaciones que el modelo nunca había escuchado, acertó
+
+8
+00:00:41,459 --> 00:00:42,699
+la especie en 115.
+
+9
+00:00:43,299 --> 00:00:48,806
+La ruta tiene seis partes: el problema, los datos, cómo evaluamos, los modelos, los
+
+10
+00:00:48,856 --> 00:00:54,430
+resultados, y el prototipo con el cierre. Seguimos un marco CRISP-DM adaptado en las
+
+11
+00:00:54,480 --> 00:00:56,036
+tres entregas del curso.
+
+12
+00:00:56,636 --> 00:01:00,060
+Colombia es el país con más especies de aves del mundo:
+
+13
+00:01:00,110 --> 00:01:03,470
+la lista oficial registra 1.966, y 83 solo viven aquí.
+
+14
+00:01:03,520 --> 00:01:08,713
+Muchas se oyen antes de verse, pero identificarlas por el canto depende de expertos
+
+15
+00:01:08,763 --> 00:01:13,892
+escasos, y las grabadoras automáticas producen mucho más audio del que una persona
+
+16
+00:01:13,942 --> 00:01:18,818
+puede escuchar. Las herramientas globales, como BirdNET o Merlin, ayudan, pero
+
+17
+00:01:18,868 --> 00:01:22,860
+funcionan peor con las especies neotropicales poco documentadas.
+
+18
+00:01:23,460 --> 00:01:28,315
+La pregunta fue concreta y medible: ¿puede un modelo de aprendizaje profundo,
+
+19
+00:01:28,365 --> 00:01:33,603
+entrenado con grabaciones abiertas, identificar la especie en grabaciones que nunca
+
+20
+00:01:33,653 --> 00:01:38,572
+vio, con un F1 macro de alrededor de 0,70? Siempre se reporta con intervalo de
+
+21
+00:01:38,622 --> 00:01:43,286
+confianza. El alcance: una especie principal por grabación, entre 15 aves.
+
+22
+00:01:43,886 --> 00:01:47,681
+Definimos cinco objetivos específicos y los cinco se cumplieron:
+
+23
+00:01:47,731 --> 00:01:52,427
+un conjunto de 15 especies documentado, un pipeline reproducible con 54 pruebas
+
+24
+00:01:52,477 --> 00:01:56,873
+automáticas, la comparación de cinco enfoques, una evaluación sin fuga con
+
+25
+00:01:56,923 --> 00:02:00,779
+intervalos de confianza, y una interfaz que responde en segundos.
+
+26
+00:02:01,379 --> 00:02:05,791
+Trabajamos en tres entregas: en la primera, el problema y la planeación;
+
+27
+00:02:05,841 --> 00:02:09,076
+en la segunda, los datos y los modelos de referencia;
+
+28
+00:02:09,126 --> 00:02:13,104
+y en la tercera, la comparación final, el prototipo y el reporte.
+
+29
+00:02:13,154 --> 00:02:16,451
+Todo el código está en GitHub, con una rama por tarea.
+
+30
+00:02:17,051 --> 00:02:21,987
+Los datos vienen de xeno-canto, una base abierta de cantos de aves.
+
+31
+00:02:22,037 --> 00:02:27,941
+Descargamos 870 grabaciones de buena calidad y descartamos 48, casi todas porque
+
+32
+00:02:27,991 --> 00:02:33,001
+tenían de fondo otra de nuestras especies. Quedaron 822 grabaciones:
+
+33
+00:02:33,051 --> 00:02:39,253
+665 minutos de audio de 178 personas distintas, cada una con su licencia y su autor.
+
+34
+00:02:39,853 --> 00:02:44,800
+Estas son las 15 especies. Algunas se ven muy distintas en el espectrograma;
+
+35
+00:02:44,850 --> 00:02:49,469
+otras, como los cucaracheros del género Henicorhina, son muy parecidas.
+
+36
+00:02:49,519 --> 00:02:53,480
+Las incluimos a propósito, para que la prueba fuera exigente.
+
+37
+00:02:54,080 --> 00:02:57,286
+El análisis exploratorio dejó cuatro aprendizajes.
+
+38
+00:02:57,336 --> 00:03:01,193
+El conjunto está casi balanceado. Las etiquetas son débiles:
+
+39
+00:03:01,243 --> 00:03:06,598
+sabemos qué ave canta, pero no en qué segundo. Las duraciones varían mucho, por eso
+
+40
+00:03:06,648 --> 00:03:11,808
+usamos el primer minuto. Y en seis especies la señal más distintiva es ruido del
+
+41
+00:03:11,858 --> 00:03:14,348
+sitio, un posible atajo para el modelo.
+
+42
+00:03:14,948 --> 00:03:19,758
+Los modelos no escuchan como nosotros: convertimos el audio en una imagen.
+
+43
+00:03:19,808 --> 00:03:25,209
+Tomamos el primer minuto de cada grabación y lo cortamos en ventanas de 5 segundos,
+
+44
+00:03:25,259 --> 00:03:29,281
+solapadas a la mitad. Cada ventana se vuelve un espectrograma:
+
+45
+00:03:29,331 --> 00:03:34,207
+el eje horizontal es el tiempo, el vertical el tono y el brillo la energía.
+
+46
+00:03:34,257 --> 00:03:36,177
+Así obtuvimos 11.159 ventanas.
+
+47
+00:03:36,777 --> 00:03:41,174
+Esta es la clave metodológica. Cada color es una grabación y cada cuadro una
+
+48
+00:03:41,224 --> 00:03:45,973
+ventana. Todas las ventanas de una grabación quedan en la misma partición, así que
+
+49
+00:03:46,023 --> 00:03:49,542
+la prueba solo tiene grabaciones que el modelo nunca escuchó.
+
+50
+00:03:49,592 --> 00:03:52,351
+El error común es repartir las ventanas al azar:
+
+51
+00:03:52,401 --> 00:03:57,150
+como las ventanas vecinas son casi idénticas, el modelo reconoce la grabación y no
+
+52
+00:03:57,200 --> 00:03:59,256
+la especie, y el resultado se infla.
+
+53
+00:03:59,856 --> 00:04:05,484
+La métrica principal es el F1 macro. El F1 combina la precisión y la sensibilidad, y
+
+54
+00:04:05,534 --> 00:04:10,756
+macro significa que se promedia el F1 de las 15 especies, así cada una pesa lo
+
+55
+00:04:10,806 --> 00:04:16,434
+mismo. Lo medimos por ventana y por grabación, con intervalos de confianza del 95 %.
+
+56
+00:04:17,034 --> 00:04:22,902
+Antes de entrenar planteamos cuatro hipótesis, cada una con un criterio numérico.
+
+57
+00:04:22,952 --> 00:04:27,871
+H1: los modelos preentrenados superan a la red entrenada desde cero.
+
+58
+00:04:27,921 --> 00:04:31,962
+H2: la aumentación ayuda a las especies con menos datos.
+
+59
+00:04:32,012 --> 00:04:35,616
+H3: repartir por ventana infla el resultado. Y H4:
+
+60
+00:04:35,666 --> 00:04:38,319
+la CNN supera a los métodos clásicos.
+
+61
+00:04:38,919 --> 00:04:43,714
+Comparamos cinco enfoques. Los clásicos resumen cada ventana en 80 números que
+
+62
+00:04:43,764 --> 00:04:48,745
+describen el timbre. La CNN base es una red que diseñamos y entrenamos desde cero
+
+63
+00:04:48,795 --> 00:04:53,963
+sobre el espectrograma. EfficientNet-B0 es una red preentrenada con fotografías, que
+
+64
+00:04:54,013 --> 00:04:59,181
+ajustamos a nuestros datos. Y Perch 2.0 es un modelo bioacústico de Google DeepMind,
+
+65
+00:04:59,231 --> 00:05:04,088
+entrenado con millones de sonidos de animales: lo usamos sin modificarlo y solo
+
+66
+00:05:04,138 --> 00:05:06,759
+entrenamos un clasificador sencillo encima.
+
+67
+00:05:07,359 --> 00:05:13,288
+Esta gráfica compara cómo aprenden dos redes. La CNN, que empieza desde cero, llega
+
+68
+00:05:13,338 --> 00:05:19,339
+a 0,74 hacia la época diez. EfficientNet arranca en ese valor desde la primera época
+
+69
+00:05:19,389 --> 00:05:25,245
+y alcanza 0,81 en la quinta; después sobreajusta, y la parada temprana la detiene.
+
+70
+00:05:25,845 --> 00:05:31,774
+Así funciona el mejor modelo. Cada ventana de 5 segundos entra a Perch 2.0, que la
+
+71
+00:05:31,824 --> 00:05:35,201
+resume en 1.536 números: una huella del sonido.
+
+72
+00:05:35,251 --> 00:05:38,993
+Sobre esa huella entrenamos una regresión logística.
+
+73
+00:05:39,043 --> 00:05:42,639
+Extraer las huellas tomó cerca de una hora en CPU;
+
+74
+00:05:42,689 --> 00:05:45,409
+entrenar el clasificador, 16 segundos.
+
+75
+00:05:46,009 --> 00:05:52,264
+Estos son los resultados, con la misma partición y las mismas métricas.
+
+76
+00:05:52,314 --> 00:05:59,634
+La línea punteada es la meta de 0,70. Por ventana, los clásicos rondan 0,60, la CNN
+
+77
+00:05:59,684 --> 00:06:04,429
+supera 0,73, EfficientNet llega a 0,80 y Perch a 0,88.
+
+78
+00:06:04,479 --> 00:06:10,644
+Por grabación, Perch alcanza 0,97: 15 centésimas por encima de la CNN.
+
+79
+00:06:11,244 --> 00:06:16,047
+Un solo número puede engañar, por eso calculamos intervalos de confianza.
+
+80
+00:06:16,097 --> 00:06:20,899
+El intervalo de Perch queda completamente por encima del valor de la CNN:
+
+81
+00:06:20,949 --> 00:06:25,087
+su ventaja es sólida. El de EfficientNet se traslapa con ambos:
+
+82
+00:06:25,137 --> 00:06:28,012
+es mejor que la CNN, pero con menos certeza.
+
+83
+00:06:28,612 --> 00:06:33,623
+De las cuatro hipótesis, dos reciben apoyo: los modelos preentrenados superan a la
+
+84
+00:06:33,673 --> 00:06:37,820
+red entrenada desde cero, y repartir por ventana infla el resultado.
+
+85
+00:06:37,870 --> 00:06:42,511
+Una recibe apoyo parcial: la CNN supera a los clásicos por ventana, pero por
+
+86
+00:06:42,561 --> 00:06:46,091
+grabación la diferencia es pequeña. Y una no recibe apoyo:
+
+87
+00:06:46,141 --> 00:06:49,300
+la aumentación de datos casi no cambió el resultado.
+
+88
+00:06:49,900 --> 00:06:55,416
+Esta es quizá la lección más importante. Con la partición por ventana, la
+
+89
+00:06:55,466 --> 00:06:58,999
+potenciación de gradiente parece casi perfecta:
+
+90
+00:06:59,049 --> 00:07:05,099
+0,93. Con la partición correcta tiene 0,59. Esa diferencia de 0,34 viene solo de
+
+91
+00:07:05,149 --> 00:07:06,242
+cómo se evalúa.
+
+92
+00:07:06,842 --> 00:07:12,582
+Por especie se ve dónde está la ganancia. Perch 2.0 mejora sobre todo a los
+
+93
+00:07:12,632 --> 00:07:16,751
+cucaracheros, el punto débil de la CNN, hasta en 0,36.
+
+94
+00:07:16,801 --> 00:07:22,463
+La especie más difícil para Perch es Thamnophilus multistriatus, con 0,69.
+
+95
+00:07:23,063 --> 00:07:26,915
+La matriz de confusión muestra los errores del mejor modelo.
+
+96
+00:07:26,965 --> 00:07:31,598
+El más frecuente es confundir a Pheugopedius mystacalis con Thamnophilus
+
+97
+00:07:31,648 --> 00:07:36,866
+multistriatus, en el 19 % de sus ventanas. Los demás errores son menores al 10 %.
+
+98
+00:07:37,466 --> 00:07:42,369
+Un resultado tan bueno exige sospechar. Perch se entrenó con xeno-canto, así que
+
+99
+00:07:42,419 --> 00:07:45,341
+pudo haber visto nuestras grabaciones de prueba.
+
+100
+00:07:45,391 --> 00:07:50,480
+Lo verificamos con las grabaciones subidas después de su entrenamiento, que no pudo
+
+101
+00:07:50,530 --> 00:07:55,309
+conocer: acierta 12 de 12. La muestra es pequeña, pero no hay señales de fuga.
+
+102
+00:07:55,909 --> 00:07:59,260
+Para que el modelo sirva construimos una aplicación web.
+
+103
+00:07:59,310 --> 00:08:04,239
+Se sube o se graba un audio, o se elige un ejemplo de prueba, y la app muestra las
+
+104
+00:08:04,289 --> 00:08:09,340
+tres especies más probables, un mapa de calor por ventana y la comparación entre los
+
+105
+00:08:09,390 --> 00:08:13,591
+tres modelos. Responde en 1 a 6 segundos por minuto de audio, sin GPU.
+
+106
+00:08:14,191 --> 00:08:19,521
+Un ejemplo fácil: con esta grabación de prueba, Perch 2.0 sugiere Cyphorhinus
+
+107
+00:08:19,571 --> 00:08:24,972
+thoracicus con 100 % de probabilidad, 19 de 19 ventanas, y la app confirma que
+
+108
+00:08:25,022 --> 00:08:25,461
+acertó.
+
+109
+00:08:26,061 --> 00:08:31,066
+Un ejemplo difícil: un cucarachero común, Troglodytes aedon.
+
+110
+00:08:31,116 --> 00:08:33,425
+Perch 2.0 acierta con 100 %.
+
+111
+00:08:34,025 --> 00:08:39,224
+Al comparar los tres modelos, EfficientNet y la CNN lo confunden con el copetón.
+
+112
+00:08:39,274 --> 00:08:44,736
+Abajo, el mapa de calor muestra qué escuchó el modelo en cada ventana de 5 segundos.
+
+113
+00:08:45,336 --> 00:08:50,653
+Cinco conclusiones. Primera: con datos abiertos y sin GPU superamos la meta con tres
+
+114
+00:08:50,703 --> 00:08:55,956
+modelos. Segunda: trabajar sobre el espectrograma completo rinde más que resumirlo.
+
+115
+00:08:56,006 --> 00:08:59,470
+Tercera: la forma de evaluar puede inventar resultados;
+
+116
+00:08:59,520 --> 00:09:04,836
+hay que separar por grabación. Cuarta: aprovechar un modelo preentrenado con sonidos
+
+117
+00:09:04,886 --> 00:09:08,159
+de animales rinde mucho más que entrenar desde cero.
+
+118
+00:09:08,209 --> 00:09:12,503
+Y quinta: con el prototipo, cualquier persona puede usar el sistema.
+
+119
+00:09:13,103 --> 00:09:17,994
+También hay limitaciones: entrenamos cada modelo una sola vez, la prueba tiene 119
+
+120
+00:09:18,044 --> 00:09:21,972
+grabaciones y todo viene de xeno-canto, no de grabadoras en campo.
+
+121
+00:09:22,022 --> 00:09:26,672
+Lo que sigue: repetir con varias semillas, detectar varias especies a la vez y
+
+122
+00:09:26,722 --> 00:09:29,685
+probar con grabaciones reales del Valle del Cauca.
+
+123
+00:09:30,285 --> 00:09:34,953
+Todo el proyecto está en GitHub: el código, el reporte y el prototipo.
+
+124
+00:09:35,003 --> 00:09:39,469
+Gracias a las personas que comparten sus grabaciones en xeno-canto.
+
+125
+00:09:39,519 --> 00:09:40,480
+Fin del repaso.
